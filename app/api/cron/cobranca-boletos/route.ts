@@ -11,38 +11,37 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const STAGES = [0, 3, 5, 8] as const;
 type Stage = (typeof STAGES)[number];
 
-function brtMidnightUtc(date: Date): Date {
-  const brt = new Date(date.getTime() + BRT_OFFSET_MS);
-  const y = brt.getUTCFullYear();
-  const m = brt.getUTCMonth();
-  const d = brt.getUTCDate();
-  return new Date(Date.UTC(y, m, d) - BRT_OFFSET_MS);
+function calendarDayUtc(date: Date): Date {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
+  );
 }
 
 function todayBrtMidnightUtc(): Date {
-  return brtMidnightUtc(new Date());
+  const brt = new Date(Date.now() + BRT_OFFSET_MS);
+  return new Date(
+    Date.UTC(brt.getUTCFullYear(), brt.getUTCMonth(), brt.getUTCDate())
+  );
 }
 
 function daysLate(today: Date, dueDate: Date): number {
   return Math.max(
     0,
-    Math.floor((today.getTime() - brtMidnightUtc(dueDate).getTime()) / DAY_MS)
+    Math.floor((today.getTime() - calendarDayUtc(dueDate).getTime()) / DAY_MS)
   );
 }
 
 function ymd(d: Date): string {
-  const local = new Date(d.getTime() + BRT_OFFSET_MS);
-  const y = local.getUTCFullYear();
-  const m = String(local.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(local.getUTCDate()).padStart(2, "0");
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
   return `${y}${m}${day}`;
 }
 
 function formatDateBR(d: Date): string {
-  const local = new Date(d.getTime() + BRT_OFFSET_MS);
-  const day = String(local.getUTCDate()).padStart(2, "0");
-  const month = String(local.getUTCMonth() + 1).padStart(2, "0");
-  const year = local.getUTCFullYear();
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  const month = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const year = d.getUTCFullYear();
   return `${day}/${month}/${year}`;
 }
 
